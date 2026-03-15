@@ -1,0 +1,3 @@
+rootProject.name = 'cgrapchstd2-android'
+include ':app'
+

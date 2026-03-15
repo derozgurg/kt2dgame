@@ -1,0 +1,14 @@
+CompileFlags:
+  Add:
+    - "-Ibuild/_deps/sdl2-src/include"
+    - "-Ibuild/_deps/sdl2-build/include"
+    - "-Ibuild/_deps/sdl2-build/include/SDL2"
+    - "-Iengine/include"
+
+# If your IDE/language server still shows errors after this file exists:
+# 1) Restart the language server / IDE (e.g., reload window in VSCode or restart CLion).
+# 2) Ensure your language server is configured to use the project's compile_commands.json
+#    (we created a symlink at the repo root to build/compile_commands.json).
+# 3) For CLion, make sure the CMake profile uses the same build directory ('build') so
+#    indices match exactly with the compile database.
+
