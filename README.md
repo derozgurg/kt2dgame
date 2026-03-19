@@ -1,67 +1,112 @@
-# cgrapchstd2 — SDL2 FetchContent (static) setup
+# Kutay - Cross Platform 2d Game Engine based on SDL2
 
-This project has been updated to fetch SDL2 as a static subproject using CMake's `FetchContent`.
+This project uses SDL2 and CMake, with native desktop output and a WebAssembly build under `target/web`.
 
-What I changed
-- `CMakeLists.txt`: added `FetchContent` to download SDL2 from the official repo and set `BUILD_SHARED_LIBS OFF` so the SDL2 subproject is built as static by default. The CMake file links the `SDL2::SDL2` target to the `cgrapchstd2` executable when available. Fallback to system `pkg-config` is present.
-- `main.cpp`: added a small SDL2 runtime check that initializes SDL, prints the compiled SDL version and shows a small window for 1 second when SDL2 is available.
+## macOS build
 
-Why your build failed (macOS)
-- When configuring on macOS, CMake attempted to compile Objective-C test code required by the SDL2 build system. The configure step failed with a linker error `ld: library 'System' not found` which usually indicates the macOS SDK or Xcode Command Line Tools are missing or not configured.
+If you hit a macOS configure error such as `ld: library 'System' not found`, your Xcode Command Line Tools or active SDK path are usually missing.
 
-What to do next (fix environment + build)
-1. Install Xcode Command Line Tools (required for compiling system frameworks like Cocoa):
+### 1. Install Xcode Command Line Tools
 
 ```bash
 xcode-select --install
 ```
 
-Follow the prompt and install. If you have Xcode.app installed, ensure the developer directory is set:
+If you use the full Xcode app, make sure the developer directory is selected:
 
 ```bash
 sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 ```
 
-2. (Optional) If you prefer using Homebrew-provided SDL2 instead of fetching, install it:
+### 2. Optional: install Homebrew SDL2 tools
 
 ```bash
 brew update
 brew install sdl2 pkg-config
 ```
 
-3. Reconfigure and build (from project root):
+### 3. Configure and build
 
 ```bash
-cmake -S . -B cmake-build-debug -G "Ninja" -DUSE_FETCH_SDL2=ON
+cmake -S . -B cmake-build-debug -G Ninja -DUSE_FETCH_SDL2=ON
 cmake --build cmake-build-debug --config Debug
 ```
 
-If CMake still cannot find the macOS SDK or you need to point CMake to a specific SDK, you can set the sysroot when configuring:
+If you need to point CMake at the active macOS SDK explicitly:
 
 ```bash
-cmake -S . -B cmake-build-debug -G "Ninja" -DUSE_FETCH_SDL2=ON -DCMAKE_OSX_SYSROOT=$(xcrun --show-sdk-path)
+cmake -S . -B cmake-build-debug -G Ninja -DUSE_FETCH_SDL2=ON -DCMAKE_OSX_SYSROOT=$(xcrun --show-sdk-path)
 ```
 
-Or if you'd like to force the use of an installed Homebrew SDL2 (fallback), configure with Homebrew prefix:
+If you want to prefer a Homebrew installation of SDL2:
 
 ```bash
-cmake -S . -B cmake-build-debug -G "Ninja" -DCMAKE_PREFIX_PATH=/opt/homebrew
+cmake -S . -B cmake-build-debug -G Ninja -DCMAKE_PREFIX_PATH=/opt/homebrew
 ```
 
-4. Run the produced binary (adjust path if needed):
+### 4. Run
 
 ```bash
-./cmake-build-debug/cgrapchstd2
+./target/macos/game
 ```
 
-You should see output similar to:
+## WebAssembly build and run
 
+The repository already includes a working browser build script at `target/web/build_wasm.sh` and a local server at `target/web/serve.sh`.
+
+### 1. Make sure Emscripten is available
+
+If `em++` is already on your `PATH`, you can build immediately.
+
+If not, and you want to use the bundled SDK in this repo:
+
+```bash
+source ./external/emsdk/emsdk_env.sh
 ```
-Hello and welcome to C++!
-...
-Compiled with SDL 2.x.y
+
+The build script also tries to source `external/emsdk/emsdk_env.sh` automatically when `em++` is not available.
+
+### 2. Build the web version
+
+```bash
+bash ./target/web/build_wasm.sh
 ```
 
-or a small window titled "SDL2 test" will appear briefly.
+This generates:
 
-If you run into further errors during configure or build, please copy the terminal output and I will help diagnose and adjust the CMake options.
+- `target/web/game.html`
+- `target/web/game.js`
+- `target/web/game.wasm`
+
+### 3. Run a local server
+
+```bash
+bash ./target/web/serve.sh 8000
+```
+
+Then open:
+
+```text
+http://localhost:8000/game.html
+```
+
+### 4. Alternative static server
+
+If you prefer, you can also serve the generated files directly from `target/web`:
+
+```bash
+cd target/web
+python3 -m http.server 8000
+```
+
+Then open:
+
+```text
+http://localhost:8000/game.html
+```
+
+## Notes
+
+- The verified WebAssembly output directory in this repo is `target/web`.
+- The documented web workflow above was tested with the existing repository scripts.
+- Browser builds must be served over HTTP; opening `game.html` directly with `file://` is not reliable for `.wasm` assets.

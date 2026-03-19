@@ -5,9 +5,6 @@
 #include <cmath>
 #include <cstdio>
 
-/**
- *
- */
 Game::Game() = default;
 
 void Game::init(SDL_Renderer *renderer) {

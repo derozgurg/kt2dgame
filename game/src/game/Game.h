@@ -7,8 +7,6 @@
 #include <random>
 #include <memory>
 
-class Line;
-
 class Game : public Stage {
 public:
     Game();
